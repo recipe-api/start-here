@@ -1,11 +1,11 @@
 # Recipe API
 
-A production-ready REST API providing structured access to **25,000+ recipes** with USDA-verified nutrition data. No attribution required.
+A production-ready REST API providing structured access to **25,000+ recipes** with USDA-backed nutrition data. No attribution required.
 
 ## Why Recipe API?
 
 - **Comprehensive Data**: Full recipes with ingredients, step-by-step instructions, nutrition facts, equipment lists, and chef notes
-- **USDA Nutrition**: 32 nutrients per serving, sourced from the USDA database
+- **USDA-backed Nutrition**: 32 nutrients per serving, calculated from USDA FoodData Central data
 - **No Attribution**: Use recipes in your app without crediting the source
 - **Permanent Ownership**: Higher tiers let you cache and own the data forever
 - **Developer-Friendly**: Clean REST endpoints, consistent JSON responses, typed SDKs
@@ -14,18 +14,18 @@ A production-ready REST API providing structured access to **25,000+ recipes** w
 
 | Resource | URL |
 |----------|-----|
-| Sign Up (free, no card) | https://recipe-api.com/signup |
-| Dashboard | https://recipe-api.com/portal |
-| API Documentation | https://recipe-api.com/docs |
+| Sign Up (free, no card) | https://recipe-api.com/signup?utm_source=github&utm_medium=readme&utm_campaign=start-here |
+| Dashboard | https://recipe-api.com/portal?utm_source=github&utm_medium=readme&utm_campaign=start-here |
+| API Documentation | https://recipe-api.com/docs?utm_source=github&utm_medium=readme&utm_campaign=start-here |
 | OpenAPI Spec | https://recipe-api.com/openapi.json |
-| Claude / MCP Connector | https://recipe-api.com/mcp |
-| Guides & Tutorials | https://recipe-api.com/guides |
+| Claude / MCP Connector | https://recipe-api.com/mcp?utm_source=github&utm_medium=readme&utm_campaign=start-here |
+| Guides & Tutorials | https://recipe-api.com/guides?utm_source=github&utm_medium=readme&utm_campaign=start-here |
 
 ## Getting Started
 
 ### 1. Get an API Key
 
-Sign up at [recipe-api.com](https://recipe-api.com/signup) to get your free API key. Keys use the format `rapi_<48 hex characters>`.
+Sign up at [recipe-api.com](https://recipe-api.com/signup?utm_source=github&utm_medium=readme&utm_campaign=start-here) to get your free API key. Keys use the format `rapi_<48 hex characters>`.
 
 ### 2. Choose Your Language
 
@@ -40,19 +40,20 @@ Pick the official SDK or a starter kit for your preferred language:
 
 ### Or skip the code entirely — use it inside Claude
 
-Recipe API ships an official [MCP connector](https://recipe-api.com/mcp). Add `https://recipe-api.com/api/mcp` as a custom connector in Claude and authorize with OAuth (an API key is minted automatically) — then ask for recipes in natural language: search, filters, full recipes, and AI generation, no integration required.
+Recipe API ships an official [MCP connector](https://recipe-api.com/mcp?utm_source=github&utm_medium=readme&utm_campaign=start-here). Add `https://recipe-api.com/api/mcp` as a custom connector in Claude and authorize with OAuth (an API key is minted automatically) — then ask for recipes in natural language: search, filters, full recipes, and AI generation, no integration required.
 
-Pair it with the free [Claude skills](https://recipe-api.com/skills) — weekly meal planning, pantry cooking, macro coaching, dinner-party hosting — or grab everything at once in Claude Code: `/plugin marketplace add recipe-api/claude-skills`.
+Pair it with the free [Claude skills](https://recipe-api.com/skills?utm_source=github&utm_medium=readme&utm_campaign=start-here) — weekly meal planning, pantry cooking, macro coaching, dinner-party hosting — or grab everything at once in Claude Code: `/plugin marketplace add recipe-api/claude-skills`.
 
 ### 3. Make Your First Request
 
-Test the API without authentication using the public dinner endpoint:
+Search the catalogue with your key (each call uses 1 request):
 
 ```bash
-curl https://recipe-api.com/api/v1/dinner
+curl -H "X-API-Key: rapi_your_key_here" \
+  "https://recipe-api.com/api/v1/recipes?q=chicken"
 ```
 
-Or check the service health:
+Or check the service health (no key needed):
 
 ```bash
 curl https://recipe-api.com/health
@@ -176,7 +177,7 @@ Recipe API uses a credit system to balance fair usage:
 | Browse, search, list metadata | **Free** |
 | Fetch full recipe details | **1 credit** |
 
-Credits reset monthly. Check your usage in the [dashboard](https://recipe-api.com/portal) or via response headers.
+Credits reset monthly. Check your usage in the [dashboard](https://recipe-api.com/portal?utm_source=github&utm_medium=readme&utm_campaign=start-here) or via response headers.
 
 ## Rate Limits
 
@@ -229,7 +230,7 @@ All errors return JSON with `code` and `message` fields:
 
 - **Email**: paul@recipe-api.com
 - **GitHub**: https://github.com/recipe-api
-- **Documentation**: https://recipe-api.com/docs
+- **Documentation**: https://recipe-api.com/docs?utm_source=github&utm_medium=readme&utm_campaign=start-here
 
 ---
 
