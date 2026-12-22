@@ -1,21 +1,22 @@
 # Recipe API
 
-A production-ready REST API providing structured access to **25,000+ recipes** with USDA-backed nutrition data. No attribution required.
+A REST API for structured access to **25,000+ recipes** with USDA-backed nutrition data. No attribution required.
 
 ## Why Recipe API?
 
 - **Comprehensive Data**: Full recipes with ingredients, step-by-step instructions, nutrition facts, equipment lists, and chef notes
 - **USDA-backed Nutrition**: 32 nutrients per serving, calculated from USDA FoodData Central data
 - **No Attribution**: Use recipes in your app without crediting the source
-- **Permanent Ownership**: Higher tiers let you cache and own the data forever
-- **Developer-Friendly**: Clean REST endpoints, consistent JSON responses, typed SDKs
+- **Caching Rights by Plan**: From 24-hour local caching on Developer to a persistent application cache on Scale. Caching does not transfer ownership of the data ([terms](https://recipe-api.com/terms?utm_source=github&utm_medium=readme&utm_campaign=start-here))
+- **Developer-Friendly**: Clean REST endpoints, consistent JSON responses, a typed JavaScript/TypeScript SDK
 
 ## Quick Links
 
 | Resource | URL |
 |----------|-----|
 | Sign Up (free, no card) | https://recipe-api.com/signup?utm_source=github&utm_medium=readme&utm_campaign=start-here |
-| Dashboard | https://recipe-api.com/portal?utm_source=github&utm_medium=readme&utm_campaign=start-here |
+| Plans & Limits | https://recipe-api.com/pricing?utm_source=github&utm_medium=readme&utm_campaign=start-here |
+| Dashboard | https://recipe-api.com/keys?utm_source=github&utm_medium=readme&utm_campaign=start-here |
 | API Documentation | https://recipe-api.com/docs?utm_source=github&utm_medium=readme&utm_campaign=start-here |
 | OpenAPI Spec | https://recipe-api.com/openapi.json |
 | Claude / MCP Connector | https://recipe-api.com/mcp?utm_source=github&utm_medium=readme&utm_campaign=start-here |
@@ -33,7 +34,7 @@ Pick the official SDK or a starter kit for your preferred language:
 
 | Language | Repository | Description |
 |----------|------------|-------------|
-| **JavaScript/TypeScript SDK** | [javascript-sdk](https://github.com/recipe-api/javascript-sdk) | **Official SDK** — zero dependencies, full types, automatic retry/backoff |
+| **JavaScript/TypeScript SDK** | [javascript-sdk](https://github.com/recipe-api/javascript-sdk) | **Official SDK** — zero dependencies, full types, automatic retry/backoff. Installs from GitHub; not published to npm |
 | TypeScript | [recipe-api-typescript](https://github.com/recipe-api/recipe-api-typescript) | Minimal Node.js starter with full type definitions |
 | Python | [recipe-api-python](https://github.com/recipe-api/recipe-api-python) | Python 3 starter with requests library |
 | Go | [recipe-api-golang](https://github.com/recipe-api/recipe-api-golang) | Go starter with typed structs |
@@ -46,7 +47,7 @@ Pair it with the free [Claude skills](https://recipe-api.com/skills?utm_source=g
 
 ### 3. Make Your First Request
 
-Search the catalogue with your key (each call uses 1 request):
+Search the catalogue with your key (each successful call uses 1 request):
 
 ```bash
 curl -H "X-API-Key: rapi_your_key_here" \
@@ -82,10 +83,9 @@ curl -H "X-API-Key: rapi_your_key_here" \
 
 | Endpoint | Description |
 |----------|-------------|
-| `GET /api/v1/dinner` | Returns a sample recipe for testing |
 | `GET /health` | Service health check |
 
-#### Discovery (Auth Required, Free)
+#### Discovery (Auth Required, 1 Request)
 
 | Endpoint | Description |
 |----------|-------------|
@@ -96,11 +96,19 @@ curl -H "X-API-Key: rapi_your_key_here" \
 | `GET /api/v1/ingredient-categories` | List ingredient categories |
 | `GET /api/v1/ingredients` | Search and browse 10,000+ ingredients |
 
-#### Recipe Details (Auth Required, 1 Credit)
+#### Details (Auth Required, 1 Request)
 
 | Endpoint | Description |
 |----------|-------------|
 | `GET /api/v1/recipes/:id` | Get full recipe by UUID |
+| `GET /api/v1/ingredients/:id` | Get an ingredient with its nutrition per 100 g |
+
+#### Generation (Auth Required, Separate Allowance)
+
+| Endpoint | Description |
+|----------|-------------|
+| `POST /api/v1/generate` | Generate a recipe with nutrition |
+| `POST /api/v1/image-generate` | Generate a food image from a recipe (needs image credits, sold to paid plans) |
 
 ### Search & Filtering
 
@@ -131,7 +139,7 @@ curl -H "X-API-Key: $API_KEY" \
 | `q` | string | Full-text search query |
 | `category` | string | Filter by category (e.g., "Breakfast", "Dinner") |
 | `cuisine` | string | Filter by cuisine (e.g., "Italian", "Mexican") |
-| `difficulty` | string | Filter by difficulty: Beginner, Intermediate, Advanced |
+| `difficulty` | string | Filter by difficulty: Easy, Intermediate, Advanced, Professional |
 | `dietary` | string | Comma-separated dietary flags (e.g., "Vegetarian,Dairy-Free") |
 | `min_calories` | number | Minimum calories per serving |
 | `max_calories` | number | Maximum calories per serving |
@@ -143,7 +151,9 @@ curl -H "X-API-Key: $API_KEY" \
 | `max_fat` | number | Maximum fat (grams) per serving |
 | `ingredients` | string | Comma-separated ingredient UUIDs (returns recipes containing ALL specified ingredients) |
 | `page` | number | Page number (default: 1) |
-| `per_page` | number | Results per page (max: 100) |
+| `per_page` | number | Results per page (default: 20, max: 100) |
+
+Paging stops at 500 recipes per search. Add filters to reach other results.
 
 ### Ingredients Search
 
@@ -166,32 +176,24 @@ curl -H "X-API-Key: $API_KEY" \
 | `q` | string | Search by ingredient name |
 | `category` | string | Filter by ingredient category |
 | `page` | number | Page number (default: 1) |
-| `per_page` | number | Results per page (default: 50, max: 100) |
+| `per_page` | number | Results per page (default: 20, max: 100) |
 
-## Understanding Credits
-
-Recipe API uses a credit system to balance fair usage:
+## Understanding Usage
 
 | Action | Cost |
 |--------|------|
-| Browse, search, list metadata | **Free** |
-| Fetch full recipe details | **1 credit** |
+| Any successful call: browse, search, lists or details | **1 request** |
+| Fetch a full recipe | 1 request, and counts towards your unique recipes the first time in a period |
+| Generate a recipe | Your generation allowance |
+| Failed call (4xx/5xx) | **Free** |
 
-Credits reset monthly. Check your usage in the [dashboard](https://recipe-api.com/portal?utm_source=github&utm_medium=readme&utm_campaign=start-here) or via response headers.
+Allowances on paid plans reset each billing period. The free Evaluation allowance is for the lifetime of the account and does not reset. Check your usage in the [dashboard](https://recipe-api.com/keys?utm_source=github&utm_medium=readme&utm_campaign=start-here), in the `usage` object of each response, or in the `X-RecipeAPI-*` response headers.
 
 ## Rate Limits
 
-Rate limits vary by plan:
+The plans are Evaluation (free), Personal, Developer, Production, Scale and Enterprise. Each has per-minute, daily and billing-period limits, listed with prices at [recipe-api.com/pricing](https://recipe-api.com/pricing?utm_source=github&utm_medium=readme&utm_campaign=start-here).
 
-| Plan | Requests/Day | Requests/Minute |
-|------|--------------|-----------------|
-| Free | 100 | 10 |
-| Indie | 500 | 20 |
-| Growth | 2,000 | 60 |
-| Scale | 10,000 | 300 |
-| Enterprise | 100,000 | 1,000 |
-
-When rate limited, you'll receive HTTP 429 with a `Retry-After` header.
+Over a limit, you'll receive HTTP 429. When waiting will help, such as after the per-minute limit, the response has a `Retry-After` header.
 
 ## Error Handling
 
@@ -201,29 +203,31 @@ All errors return JSON with `code` and `message` fields:
 {
   "error": {
     "code": "RATE_LIMITED",
-    "message": "Daily request limit exceeded. Resets at midnight UTC."
+    "message": "Daily limit reached (500 requests). Try again tomorrow."
   }
 }
 ```
 
 | HTTP Status | Error Code | Description |
 |-------------|------------|-------------|
+| 400 | `BAD_REQUEST` | Invalid parameters |
 | 401 | `UNAUTHORIZED` | Missing or invalid API key |
 | 404 | `NOT_FOUND` | Recipe or resource not found |
-| 429 | `RATE_LIMITED` | Too many requests |
-| 429 | `UNIQUE_RECIPE_LIMIT_EXCEEDED` | Monthly recipe limit reached |
+| 429 | `RATE_LIMITED` | Per-minute, daily or billing-period request limit reached |
+| 429 | `UNIQUE_RECIPE_LIMIT_EXCEEDED` | Unique recipe limit reached |
+| 429 | `GENERATE_LIMIT_EXCEEDED` | Generation allowance used up |
 
 ## Additional Documentation
 
-- [Pricing Guide](./pricing.md) - Detailed plan comparison and data ownership rights
-- [Data Schema](./schema.md) - Complete recipe data structure and field definitions
+- [Plans and Limits](https://recipe-api.com/pricing?utm_source=github&utm_medium=readme&utm_campaign=start-here) - Prices, allowances and caching rights
+- [Recipe Schema](https://recipe-api.com/schema?utm_source=github&utm_medium=readme&utm_campaign=start-here) - Recipe data structure and field definitions
 
 ## Commercial Use
 
 - **No attribution required** on any plan
-- **Commercial use permitted** on all plans
-- **Caching strongly encouraged** - build your own database
-- Data resale as a competing API is prohibited
+- **Commercial and production use** needs the Developer plan or higher. Evaluation is for testing and prototypes, and Personal is for non-commercial use
+- **Caching** is allowed for the period your plan states
+- Reselling API access or building a competing recipe database or API is prohibited. Bulk extraction and model training need a written agreement
 - Full terms at https://recipe-api.com/terms
 
 ## Support

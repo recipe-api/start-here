@@ -4,7 +4,7 @@ This document describes the complete data structure returned by Recipe API endpo
 
 ## Recipe Object (Full)
 
-When you fetch a recipe via `GET /api/v1/recipes/:id` or the public `GET /api/v1/dinner` endpoint, you receive the complete recipe object.
+When you fetch a recipe via `GET /api/v1/recipes/:id`, you receive the complete recipe object. The field-by-field reference, kept current with the API, is at [recipe-api.com/schema](https://recipe-api.com/schema).
 
 ### Real Example
 
@@ -66,7 +66,7 @@ When you fetch a recipe via `GET /api/v1/recipes/:id` or the public `GET /api/v1
 | `description` | string | Brief description of the dish |
 | `category` | string | Primary category (Breakfast, Lunch, Dinner, etc.) |
 | `cuisine` | string | Cuisine type (American, Italian, Mexican, etc.) |
-| `difficulty` | string | Skill level: `Beginner`, `Intermediate`, or `Advanced` |
+| `difficulty` | string | Skill level: `Easy`, `Intermediate`, `Advanced` or `Professional` |
 | `tags` | string[] | Searchable tags and keywords |
 
 ---
@@ -270,9 +270,9 @@ Ingredients organized into logical groups.
 | `unit` | string \| null | Yes | Unit of measurement (null for count items like "2 cloves") |
 | `preparation` | string \| null | No | Prep instructions (dried, diced, minced, etc.) |
 | `notes` | string \| null | No | Additional notes ("about 30g", "to taste") |
-| `substitutions` | Substitution[] | No | Alternative ingredients |
-| `ingredient_id` | string (UUID) | Yes | Unique identifier for this ingredient |
-| `nutrition_source` | string | Yes | Source of nutrition data |
+| `substitutions` | string[] | No | Alternative ingredients |
+| `ingredient_id` | string (UUID) \| null | Yes | Unique identifier for this ingredient |
+| `nutrition_source` | string \| null | Yes | Source of nutrition data |
 
 ---
 
@@ -346,9 +346,9 @@ Step-by-step cooking instructions with structured metadata.
 | Field | Type | Description |
 |-------|------|-------------|
 | `step_number` | number | Step number (1-indexed) |
-| `phase` | string | Cooking phase: `prep`, `cook`, or `finish` |
+| `phase` | string | Cooking phase, e.g. `prep`, `cook`, `assemble` or `finish` |
 | `text` | string | Human-readable instruction |
-| `structured` | StructuredStep | Machine-readable step data |
+| `structured` | StructuredStep \| null | Machine-readable step data |
 | `tips` | string[] | Tips specific to this step |
 
 #### Structured Step
@@ -570,16 +570,17 @@ When browsing or searching via `GET /api/v1/recipes`, you receive a condensed ve
       "category": "Dinner",
       "cuisine": "American",
       "difficulty": "Intermediate",
-      "total_time": "PT2H",
-      "calories": 569,
-      "tags": ["Beef", "Slow-Cooked", "High-Protein", "Southwestern"]
+      "tags": ["Beef", "Slow-Cooked", "High-Protein", "Southwestern"],
+      "meta": { "active_time": "PT20M", "total_time": "PT2H", "...": "..." },
+      "dietary": { "flags": ["Gluten-Free", "Dairy-Free"], "not_suitable_for": [] },
+      "nutrition_summary": { "calories": 569.02, "...": "..." }
     }
   ],
   "meta": {
     "page": 1,
     "per_page": 20,
     "total": 156,
-    "total_pages": 8
+    "total_capped": false
   }
 }
 ```
@@ -594,9 +595,10 @@ When browsing or searching via `GET /api/v1/recipes`, you receive a condensed ve
 | `category` | string | Primary category |
 | `cuisine` | string | Cuisine type |
 | `difficulty` | string | Skill level |
-| `total_time` | string | Total cooking time (ISO 8601) |
-| `calories` | number | Calories per serving |
 | `tags` | string[] | Searchable tags |
+| `meta` | RecipeMeta | Times and yield, as in the full recipe |
+| `dietary` | DietaryInfo | Dietary flags and warnings, as in the full recipe |
+| `nutrition_summary` | object | `calories`, `protein_g`, `carbohydrates_g` and `fat_g` per serving, each a number or null |
 
 ### Pagination Meta
 
@@ -605,9 +607,9 @@ When browsing or searching via `GET /api/v1/recipes`, you receive a condensed ve
 | `page` | number | Current page number |
 | `per_page` | number | Results per page |
 | `total` | number | Total matching recipes |
-| `total_pages` | number | Total available pages |
+| `total_capped` | boolean | True when more recipes match than paging can reach |
 
-**Note:** Search results are capped at 500 total results (paginated).
+**Note:** Paging stops at 500 recipes per search. Add filters to reach other results.
 
 ---
 
@@ -622,7 +624,7 @@ interface Recipe {
   description: string;
   category: string;
   cuisine: string;
-  difficulty: 'Beginner' | 'Intermediate' | 'Advanced';
+  difficulty: string;
   tags: string[];
   meta: RecipeMeta;
   dietary: DietaryInfo;
@@ -632,7 +634,7 @@ interface Recipe {
   instructions: InstructionStep[];
   troubleshooting: TroubleshootingItem[];
   chef_notes: string[];
-  cultural_context: string;
+  cultural_context: string | null;
   nutrition: NutritionInfo;
 }
 
@@ -643,7 +645,7 @@ interface RecipeMeta {
   overnight_required: boolean;
   yields: string;
   yield_count: number;
-  serving_size_g: number;
+  serving_size_g: number | null;
 }
 
 interface DietaryInfo {
@@ -654,13 +656,13 @@ interface DietaryInfo {
 interface StorageInfo {
   refrigerator: {
     notes: string;
-    duration: string;       // ISO 8601 duration
-  };
+    duration: string;         // ISO 8601 duration
+  } | null;
   freezer: {
     notes: string;
-    duration: string;       // ISO 8601 duration
-  };
-  reheating: string;
+    duration: string | null;  // ISO 8601 duration
+  } | null;
+  reheating: string | null;
   does_not_keep: boolean;
 }
 
@@ -681,21 +683,16 @@ interface IngredientItem {
   unit: string | null;
   preparation: string | null;
   notes: string | null;
-  substitutions: Substitution[];
-  ingredient_id: string;
-  nutrition_source: string;
-}
-
-interface Substitution {
-  name: string;
-  notes: string;
+  substitutions: string[];
+  ingredient_id: string | null;
+  nutrition_source: string | null;
 }
 
 interface InstructionStep {
   step_number: number;
-  phase: 'prep' | 'cook' | 'finish';
+  phase: string;              // e.g. prep, cook, assemble, finish
   text: string;
-  structured: StructuredStep;
+  structured: StructuredStep | null;
   tips: string[];
 }
 
@@ -729,36 +726,36 @@ interface NutritionInfo {
 }
 
 interface NutritionPerServing {
-  calories: number;
-  protein_g: number;
-  carbohydrates_g: number;
-  fat_g: number;
-  saturated_fat_g: number;
-  trans_fat_g: number;
-  monounsaturated_fat_g: number;
-  polyunsaturated_fat_g: number;
-  fiber_g: number;
-  sugar_g: number;
-  sodium_mg: number;
-  cholesterol_mg: number;
-  potassium_mg: number;
-  calcium_mg: number;
-  iron_mg: number;
-  magnesium_mg: number;
-  phosphorus_mg: number;
-  zinc_mg: number;
-  vitamin_a_mcg: number;
-  vitamin_c_mg: number;
-  vitamin_d_mcg: number;
-  vitamin_e_mg: number;
-  vitamin_k_mcg: number;
-  vitamin_b6_mg: number;
-  vitamin_b12_mcg: number;
-  thiamin_mg: number;
-  riboflavin_mg: number;
-  niacin_mg: number;
-  folate_mcg: number;
-  water_g: number;
+  calories: number | null;
+  protein_g: number | null;
+  carbohydrates_g: number | null;
+  fat_g: number | null;
+  saturated_fat_g: number | null;
+  trans_fat_g: number | null;
+  monounsaturated_fat_g: number | null;
+  polyunsaturated_fat_g: number | null;
+  fiber_g: number | null;
+  sugar_g: number | null;
+  sodium_mg: number | null;
+  cholesterol_mg: number | null;
+  potassium_mg: number | null;
+  calcium_mg: number | null;
+  iron_mg: number | null;
+  magnesium_mg: number | null;
+  phosphorus_mg: number | null;
+  zinc_mg: number | null;
+  vitamin_a_mcg: number | null;
+  vitamin_c_mg: number | null;
+  vitamin_d_mcg: number | null;
+  vitamin_e_mg: number | null;
+  vitamin_k_mcg: number | null;
+  vitamin_b6_mg: number | null;
+  vitamin_b12_mcg: number | null;
+  thiamin_mg: number | null;
+  riboflavin_mg: number | null;
+  niacin_mg: number | null;
+  folate_mcg: number | null;
+  water_g: number | null;
   alcohol_g: number | null;
   caffeine_mg: number | null;
 }
@@ -776,16 +773,22 @@ interface RecipeSummary {
   category: string;
   cuisine: string;
   difficulty: string;
-  total_time: string;
-  calories: number;
   tags: string[];
+  meta: RecipeMeta;
+  dietary: DietaryInfo;
+  nutrition_summary: {
+    calories: number | null;
+    protein_g: number | null;
+    carbohydrates_g: number | null;
+    fat_g: number | null;
+  };
 }
 
 interface PaginationMeta {
   page: number;
   per_page: number;
   total: number;
-  total_pages: number;
+  total_capped?: boolean;
 }
 
 // Ingredient types
@@ -848,7 +851,7 @@ Returns a paginated list of ingredients with optional filtering.
 | `q` | string | - | Search by ingredient name |
 | `category` | string | - | Filter by category |
 | `page` | number | 1 | Page number |
-| `per_page` | number | 50 | Results per page (max: 100) |
+| `per_page` | number | 20 | Results per page (max: 100) |
 
 **Response:**
 
@@ -877,7 +880,7 @@ Returns a paginated list of ingredients with optional filtering.
   "meta": {
     "total": 10441,
     "page": 1,
-    "per_page": 50
+    "per_page": 20
   }
 }
 ```
