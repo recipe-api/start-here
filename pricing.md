@@ -1,80 +1,42 @@
 # Recipe API Pricing
 
-Current plans and what they include. Live source of truth: [recipe-api.com/compare](https://recipe-api.com/compare).
+Prices, limits and caching rights are kept current at
+[recipe-api.com/pricing](https://recipe-api.com/pricing). If this page and the site differ, the site is right.
+The [terms](https://recipe-api.com/terms) apply to every plan.
 
 ## Plans at a Glance
 
-| Feature | Free | Indie | Growth | Scale | Enterprise |
-|---------|------|-------|--------|-------|------------|
-| **Price** | $0/mo | $39/mo | $249/mo | $999/mo | $4,999/mo |
-| **Requests / month** | 3,000 | 15,000 | 60,000 | 300,000 | 3,000,000 |
-| **Requests / day** | 100 | 500 | 2,000 | 10,000 | 100,000 |
-| **Requests / minute** | 10 | 20 | 60 | 300 | 1,000 |
-| **Unique recipes / month** | 25 | 150 | 1,000 | 5,000 | Unlimited |
-| **AI generations / day** | 1 | 3 | 10 | 25 | 100 |
-| **AI generations / month** | 5 | 50 | 200 | 500 | 2,000 |
-| **Caching rights** | None | 24-hour local | 7-day local | Permanent | Unlimited + white-label |
-| **Commercial use** | Yes | Yes | Yes | Yes | Yes |
-| **Attribution required** | No | No | No | No | No |
-| **Card required** | **No** | Yes | Yes | Yes | Yes |
+| | Evaluation | Personal | Developer | Production | Scale |
+|---|---|---|---|---|---|
+| **Price** | Free | US$9/mo | US$29/mo | US$99/mo | US$299/mo |
+| **Requests / month** | 50 lifetime | 5,000 | 15,000 | 60,000 | 300,000 |
+| **Requests / day** | 50 lifetime | 200 | 500 | 2,000 | 10,000 |
+| **Requests / minute** | 60 | 60 | 60 | 60 | 300 |
+| **Unique recipes / month** | 50 lifetime | 100 | 250 | 1,000 | 5,000 |
+| **Generations / day** | 1 lifetime | 5 | 10 | 25 | 50 |
+| **Generations / month** | 1 lifetime | 50 | 150 | 500 | 1,200 |
+| **Caching** | None | None | 24 hours, local | 7 days, local | Persistent, for use in your app |
+| **Commercial use** | No | No | Yes | Yes | Yes |
+| **Card required** | No | Yes | Yes | Yes | Yes |
 
-> Legacy Hobby / Starter / Pro plans are grandfathered for existing subscribers and no longer offered.
+No plan requires attribution. For Enterprise limits and terms, [contact us](https://recipe-api.com/contact).
 
-## Understanding the Usage Model
+## What Counts as Usage
 
-Recipe API meters three things:
+- **Requests:** every successful call uses one request: lists, search, filters and full recipes alike. Failed calls are free.
+- **Unique recipes:** the first time you fetch a full recipe in a period, it counts towards your unique recipes. Fetching it again uses a request, not another unique recipe.
+- **Generations:** `POST /api/v1/generate` has its own daily and monthly allowance.
+- **Images:** `POST /api/v1/image-generate` uses image credits, an add-on for Developer and higher plans.
 
-### Requests (rate limiting)
-Every API call counts toward your per-minute, daily, and monthly request limits — including free discovery endpoints.
+The Evaluation allowance is for the lifetime of the account and does not reset. Paid allowances reset each billing period.
 
-### Unique recipes (content metering)
-Fetching a **full recipe** (`GET /api/v1/recipes/:slug`) counts that recipe toward your unique-recipes allowance for the period. Re-fetching the same recipe in the same period does not consume more.
+## Data Rights
 
-### AI generations (premium)
-`POST /api/v1/generate` creates a brand-new structured recipe with full nutrition. Metered separately per day and per month — and **every plan, including Free, now includes generations**.
-
-| Endpoint type | Request cost | Unique recipe | Generation |
-|---------------|--------------|---------------|------------|
-| `/api/v1/recipes` (search/browse) | 1 request | — | — |
-| `/api/v1/categories`, `/cuisines`, `/dietary-flags`, `/ingredients` | 1 request | — | — |
-| `/api/v1/recipes/:slug` (full recipe) | 1 request | 1 (first fetch per period) | — |
-| `/api/v1/generate` | 1 request | — | 1 |
-
-## Billing Periods
-
-- **Free**: rolling 30-day window — usage counters reset automatically 30 days after they start.
-- **Paid**: aligned to your Stripe billing cycle; counters reset each cycle.
-
-## Data Ownership
-
-### Free — evaluate
-No persistent caching; ideal for testing, hackathons, and proof-of-concepts before committing.
-
-### Indie — build
-24-hour local caching. Right-sized for side projects and early-stage apps.
-
-### Growth — ship
-7-day local caching, 1,000 unique recipes/month, 200 generations/month.
-
-### Scale — own
-Permanent caching rights: recipes you've fetched are yours to store.
-
-### Enterprise — white-label
-Unlimited caching and white-label rights, 100k requests/day. Custom terms available.
+Caching rights let you keep full responses for the period your plan states. They do not transfer ownership of the data.
+Extracting the catalogue, redistributing it or training models on it needs a separate agreement.
 
 ## Getting Started
 
-1. Sign up at [recipe-api.com/signup](https://recipe-api.com/signup) — email only, **no card**
-2. Click the activation link; your API key is shown once
-3. Start with Free to evaluate; upgrade from your [portal](https://recipe-api.com/portal) when you need more
-
-## Tips for Staying Within Limits
-
-### Use discovery endpoints freely
-Search and browse (`/api/v1/recipes` list responses) return lightweight summaries and never consume unique-recipe allowance — filter hard before fetching full recipes.
-
-### Fetch full recipes deliberately
-Only `GET /api/v1/recipes/:slug` consumes unique-recipe allowance. Fetch the full object when you actually need ingredients/instructions/nutrition.
-
-### Cache within your rights
-On Indie and above, cache full recipes locally for the permitted window instead of re-fetching.
+1. Sign up at [recipe-api.com/signup](https://recipe-api.com/signup). No card is needed.
+2. Try the API with the Evaluation allowance.
+3. Choose a plan at [recipe-api.com/pricing](https://recipe-api.com/pricing) when you need more.
